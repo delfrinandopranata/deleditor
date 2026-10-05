@@ -1,0 +1,13 @@
+deleditor
+=========
+
+deleditor began as a fork of maily.to by Arik Chakma, used under the MIT
+licence:
+
+    https://github.com/arikchakma/maily.to
+
+The original MIT copyright notice is retained in LICENSE alongside this
+project's own. Code inherited from that project has since been modified; the
+editor surface, toolbar, extension set and render pipeline have diverged.
+
+Thanks to Arik Chakma for the groundwork.

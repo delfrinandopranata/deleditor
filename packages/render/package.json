@@ -1,0 +1,53 @@
+{
+  "name": "deleditor-render",
+  "version": "0.0.0",
+  "description": "Renders deleditor documents to email-client-safe HTML. No editor and no Tiptap at runtime.",
+  "license": "MIT",
+  "author": "Delfrinando Pranata",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/delfrinandopranata/deleditor.git",
+    "directory": "packages/render"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "readme.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@react-email/components": "^0.5.1",
+    "@react-email/render": "^1.2.1",
+    "csstype": "^3.2.3",
+    "juice": "^11.0.1",
+    "node-html-parser": "^7.0.1",
+    "react": "^19.1.0"
+  },
+  "devDependencies": {
+    "@antfu/utils": "^9.3.0",
+    "@babel/preset-react": "^7.27.1",
+    "@tiptap/core": "^2.11.5",
+    "@types/react": "^19.1.10",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.7",
+    "tsup": "^8.3.6"
+  }
+}
