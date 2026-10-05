@@ -25,6 +25,7 @@ import {
   DEFAULT_PLACEHOLDER_URL,
   DeleditorContextType,
   DeleditorProvider,
+  useDeleditorContext,
 } from './provider';
 import { cn } from './utils/classname';
 import { replaceDeprecatedNode } from './utils/replace-deprecated';
@@ -76,6 +77,16 @@ export function Editor(props: EditorProps) {
     scrollThreshold = 40,
     scrollMargin = 40,
   } = props;
+
+  /**
+   * The surfaces read the host's `uploadImage`, `imageUpload` and `notify` from the provider that wraps the
+   * `Editor`, and this one is a second provider nested inside it. A context value replaces rather than
+   * merges, so the parent's values are carried through unless a prop overrides them.
+   */
+  const parentContext = useDeleditorContext();
+  const uploadImage = props.uploadImage ?? parentContext.uploadImage;
+  const imageUpload = props.imageUpload ?? parentContext.imageUpload;
+  const notify = props.notify ?? parentContext.notify;
 
   const formattedContent = useMemo(() => {
     if (contentJson) {
@@ -134,7 +145,12 @@ export function Editor(props: EditorProps) {
   }
 
   return (
-    <DeleditorProvider placeholderUrl={placeholderUrl}>
+    <DeleditorProvider
+      placeholderUrl={placeholderUrl}
+      uploadImage={uploadImage}
+      imageUpload={imageUpload}
+      notify={notify}
+    >
       <div
         id="mly-editor"
         className={cn(

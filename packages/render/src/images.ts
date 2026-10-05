@@ -1,19 +1,34 @@
 import type { JSONContent } from '@tiptap/core';
 
 /**
- * The image node attribute holding the space below an image, in whole pixels (stored in `IMAGE_GAP_OPTIONS_PX`
- * steps). Every image attribute is spread onto the `<img>` as a React prop, and React warns about a camelCase
- * name it does not know (`gapBelow`) but passes a `data-*` name through.
+ * The image node attribute holding the space below an image, in whole pixels.
+ * Every image attribute is spread onto the `<img>` as a React prop, and React
+ * warns about a camelCase name it does not know (`gapBelow`) but passes a
+ * `data-*` name through.
  */
 export const IMAGE_GAP_ATTRIBUTE = 'data-gap-below';
 
 /** 32 is the renderer's own default margin under an image row, so choosing it and leaving the control untouched render the same. */
 export const IMAGE_GAP_DEFAULT_PX = 32;
-export const IMAGE_GAP_OPTIONS_PX = [0, 8, 16, IMAGE_GAP_DEFAULT_PX];
 
-/** A stored gap is untrusted once it reaches the email HTML, so anything off-list means "no override". */
-export const resolveImageGap = (gap: unknown): number | undefined =>
-  IMAGE_GAP_OPTIONS_PX.find((option) => option === gap);
+/** A gap beyond this is treated as corrupt rather than honoured. */
+export const IMAGE_GAP_MAX_PX = 128;
+
+/**
+ * A stored gap is untrusted once it reaches the email HTML, so it is validated
+ * by type and range.
+ *
+ * It is deliberately NOT checked against a list of offered values: which gaps a
+ * toolbar offers is a UI choice, and matching the two lists by hand meant a
+ * host that changed its own choices had the renderer silently drop every gap an
+ * author picked.
+ */
+export const resolveImageGap = (gap: unknown): number | undefined => {
+  if (typeof gap !== 'number' || !Number.isInteger(gap)) return undefined;
+  if (gap < 0 || gap > IMAGE_GAP_MAX_PX) return undefined;
+
+  return gap;
+};
 
 const IMG_SRC_ATTRIBUTE = /(<img\b[^>]*?\bsrc\s*=\s*)(["'])([^"']*)\2/gi;
 

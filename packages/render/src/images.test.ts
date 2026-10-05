@@ -2,6 +2,7 @@ import type { JSONContent } from '@tiptap/core';
 
 import {
   IMAGE_GAP_DEFAULT_PX,
+  IMAGE_GAP_MAX_PX,
   resolveImageGap,
   rewriteDocImageSrcs,
   rewriteHtmlImageSrcs,
@@ -10,12 +11,30 @@ import {
 const toAbsolute = (src: string): string => (src.startsWith('/') ? `https://cdn.example.com${src}` : src);
 
 describe('resolveImageGap', () => {
-  it('accepts only the offered whole-pixel values', () => {
+  it('accepts any whole pixel value within range', () => {
     expect(resolveImageGap(0)).toBe(0);
     expect(resolveImageGap(IMAGE_GAP_DEFAULT_PX)).toBe(IMAGE_GAP_DEFAULT_PX);
+    expect(resolveImageGap(IMAGE_GAP_MAX_PX)).toBe(IMAGE_GAP_MAX_PX);
+  });
+
+  /**
+   * Which gaps a toolbar offers is a UI choice. Checking a stored gap against a
+   * second hardcoded list meant a host that offered its own values had every
+   * one of them silently dropped at render.
+   */
+  it('honours a gap no default toolbar offers', () => {
+    expect(resolveImageGap(12)).toBe(12);
+    expect(resolveImageGap(24)).toBe(24);
+  });
+
+  it('refuses anything that is not a whole pixel count in range', () => {
     expect(resolveImageGap(7.5)).toBeUndefined();
     expect(resolveImageGap('8')).toBeUndefined();
     expect(resolveImageGap(undefined)).toBeUndefined();
+    expect(resolveImageGap(-1)).toBeUndefined();
+    expect(resolveImageGap(IMAGE_GAP_MAX_PX + 1)).toBeUndefined();
+    expect(resolveImageGap(Number.NaN)).toBeUndefined();
+    expect(resolveImageGap(Number.POSITIVE_INFINITY)).toBeUndefined();
   });
 });
 
