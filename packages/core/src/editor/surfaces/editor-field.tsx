@@ -276,6 +276,9 @@ export const EditorField: FC<EditorFieldProps> = ({
   const frameClassName = cn(
     // `relative` anchors the table overlay's `absolute inset-0`.
     'mly:relative mly:flex mly:flex-col mly:overflow-visible mly:rounded-[10px] mly:border mly:bg-white mly:text-gray-900',
+    // Opts this field into the prose type scale in the package stylesheet. The
+    // email editor keeps its own, wider scale.
+    'mly-prose-field',
     // The empty image node's file input would open the OS picker under the dialog this field opens.
     'mly:[&_.mly-image-drop-zone_input[type=file]]:pointer-events-none',
     isError

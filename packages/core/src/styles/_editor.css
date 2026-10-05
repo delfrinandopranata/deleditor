@@ -477,3 +477,150 @@
 .ProseMirror-hideselection *::selection {
   background: transparent;
 }
+
+/* ===========================================================================
+ * Editor chrome
+ *
+ * None of this reaches the rendered email — it exists so that what an author
+ * is editing is legible. The colours are deliberately generic; a host
+ * redefines the three custom properties below to match its own palette.
+ * =========================================================================== */
+
+#mly-editor {
+  --mly-editor-accent: #2563eb;
+  --mly-editor-accent-surface: #eff6ff;
+  /* 4.0:1 on white, so a dashed outline stays visible. */
+  --mly-editor-chrome: #6b7280;
+}
+
+/*
+ * A conditional block emits `data-show-if-key` and is set `position: relative`,
+ * but carries no styling, so the rule governing it is invisible while editing.
+ * Surface it as a badge on the block.
+ */
+#mly-editor [data-show-if-key] {
+  border-left: 2px solid var(--mly-editor-accent);
+  padding-left: 10px;
+}
+
+#mly-editor [data-show-if-key]::after {
+  content: 'Show if: ' attr(data-show-if-key);
+  position: absolute;
+  top: -9px;
+  left: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--mly-editor-accent-surface);
+  color: var(--mly-editor-accent);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  user-select: none;
+}
+
+/*
+ * Links are otherwise coloured like body text and the link mark adds
+ * `mly:no-underline`, leaving a link indistinguishable from the text around it
+ * while the sent email underlines it. The id selector is needed to beat both
+ * the kit's own `a` rule and that utility, so pasted and inserted links agree.
+ */
+#mly-editor .ProseMirror a[href] {
+  color: var(--mly-editor-accent);
+  text-decoration: underline;
+}
+
+/*
+ * Columns are outlined only on hover and focus by default, and faintly. Outline
+ * every column at all times instead — `outline` is chrome and never reaches the
+ * email.
+ */
+#mly-editor [data-type='columns'] [data-type='column'],
+#mly-editor [data-type='columns']:hover [data-type='column'],
+#mly-editor [data-type='columns'].has-focus [data-type='column'],
+#mly-editor [data-type='columns'] [data-type='column'].has-focus {
+  outline: 1px dashed var(--mly-editor-chrome);
+  outline-offset: -1px;
+}
+
+/*
+ * Tiptap decorates only the paragraph holding the cursor, so every other empty
+ * column renders blank. The focused one keeps its own `::before`, excluded here
+ * so the hint never doubles.
+ */
+#mly-editor
+  [data-type='column']
+  > p:not(.is-empty):has(> br.ProseMirror-trailingBreak:only-child)::before {
+  content: 'Write something, or press / for commands';
+  float: left;
+  height: 0;
+  color: var(--placeholder-color);
+  pointer-events: none;
+}
+
+/*
+ * A Button block with no label collapses to a blank pill. The button's own
+ * popover holds empty buttons too — the colour swatches — so it is excluded.
+ */
+#mly-editor [data-type='button'] button:empty:not([role='dialog'] *)::before {
+  content: var(--mly-button-label-placeholder, 'Button label');
+  opacity: 0.6;
+}
+
+/*
+ * The size fields sit between two labels and are sized for two digits, so even
+ * a default clips and a resized 400 reads as "4(". Fit four digits.
+ */
+#mly-editor input[type='number'].hide-number-controls {
+  max-width: 104px;
+}
+
+/* The floating menu is otherwise a row of bare buttons on the page itself. */
+.tippy-content div[class*='pr-1.5'] {
+  background-color: var(--mly-color-soft-gray, #f4f5f6);
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding-left: 2px;
+}
+
+/* ===========================================================================
+ * The prose field's type scale
+ *
+ * Opted into by `EditorField` through `.mly-prose-field`, so the email editor
+ * keeps its own wider scale. Fonts inherit from the host by default.
+ * =========================================================================== */
+
+.mly-prose-field #mly-editor .ProseMirror,
+.mly-prose-field #mly-editor .ProseMirror :is(p, li, blockquote) {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.mly-prose-field #mly-editor .ProseMirror h1 {
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.mly-prose-field #mly-editor .ProseMirror h2 {
+  font-size: 18px;
+  line-height: 1.45;
+  font-weight: 700;
+}
+
+.mly-prose-field #mly-editor .ProseMirror h3 {
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.mly-prose-field #mly-editor .ProseMirror strong {
+  font-weight: 700;
+}
+
+.mly-prose-field #mly-editor .ProseMirror :is(blockquote, blockquote p) {
+  color: #6c6d6f;
+  font-style: normal;
+  font-weight: 400;
+}

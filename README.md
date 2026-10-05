@@ -66,8 +66,33 @@ Deliberately deferred, not oversights:
   changing it means rewriting inline snapshots.
 - **`noUncheckedIndexedAccess`** is off. Turning it on surfaces ~200 pre-existing
   unchecked array accesses in inherited code. Worth doing incrementally.
-- **No test suite for `core`.** `render` has 21 passing tests; the editor has none
-  yet.
+- **Tiptap's `BubbleMenu` leaks its debounce timer** past `editor.destroy()`.
+  Upstream consumers patch `@tiptap/extension-bubble-menu` locally; this package
+  carries no patch, so the leak is still present. It needs a patch or a pin.
+- **The toolbar has no image-insert control.** Upload is reachable through the
+  `/image` command, the drop zone, drag and paste, but not from the toolbar.
+- **The Button block's label field** uses `placeholderUrl` as its placeholder, so
+  it hints a URL where a label belongs.
+
+## Editor chrome
+
+The stylesheet carries the chrome an author needs in order to see what they are
+editing — a badge naming a conditional rule, outlines around columns, a
+placeholder inside an empty button. None of it reaches the rendered email.
+
+Three custom properties on `#mly-editor` govern its colours, so a host can match
+its own palette without overriding selectors:
+
+```css
+#mly-editor {
+  --mly-editor-accent: #2563eb;
+  --mly-editor-accent-surface: #eff6ff;
+  --mly-editor-chrome: #6b7280;
+}
+```
+
+`EditorField` opts into a narrower prose type scale through `.mly-prose-field`;
+the email editor keeps its own wider one.
 
 ## Licence
 
