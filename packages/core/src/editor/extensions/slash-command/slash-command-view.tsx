@@ -19,6 +19,7 @@ import tippy, { GetReferenceClientRect, Instance } from 'tippy.js';
 import { DEFAULT_SLASH_COMMANDS } from './default-slash-commands';
 import { TooltipProvider } from '@/editor/components/ui/tooltip';
 import { SlashCommandItem } from './slash-command-item';
+import { isSlashTriggerAllowed } from '../slash-trigger';
 import { filterSlashCommands } from './slash-command-search';
 
 type CommandListProps = {
@@ -265,14 +266,7 @@ export function getSlashCommandSuggestions(
     items: ({ query, editor }) => {
       return filterSlashCommands({ query, editor, groups });
     },
-    allow: ({ editor }) => {
-      const isInsideHTMLCodeBlock = editor.isActive('htmlCodeBlock');
-      if (isInsideHTMLCodeBlock) {
-        return false;
-      }
-
-      return true;
-    },
+    allow: isSlashTriggerAllowed,
     render: () => {
       let component: ReactRenderer<any>;
       let popup: Instance<any>[] | null = null;

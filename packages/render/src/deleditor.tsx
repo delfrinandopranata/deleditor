@@ -35,6 +35,9 @@ import {
   DEFAULT_LINK_TEXT_COLOR,
 } from './theme';
 import { Preheader } from './preheader';
+import { IMAGE_GAP_ATTRIBUTE, resolveImageGap } from './images';
+import type { TableHost } from './table';
+import { renderTable, renderTableCell, renderTableRow } from './table';
 
 interface NodeOptions {
   parent?: JSONContent;
@@ -54,6 +57,22 @@ const antialiased: CSSProperties = {
   WebkitFontSmoothing: 'antialiased',
   MozOsxFontSmoothing: 'grayscale',
 };
+
+/** `mso-line-height-rule` has no entry in React's `CSSProperties`; React hyphenates any unknown camelCase key
+ * the same way, so this still emits the literal `mso-line-height-rule:exactly` Outlook needs to honour the line height. */
+const lineHeightStyle = (lineHeight: unknown): CSSProperties =>
+  typeof lineHeight === 'string' && lineHeight
+    ? ({ lineHeight, msoLineHeightRule: 'exactly' } as CSSProperties)
+    : {};
+
+/**
+ * `@react-email/components`' `Link` merges its own `{ textDecorationLine: 'none' }` underneath whatever
+ * `style` it is given, so a `textDecoration: 'underline'` would ship two decoration declarations and
+ * Outlook's Word engine is unreliable when a style carries more than one. Setting only `textDecorationLine`
+ * (the key the `Link` default uses, so ours wins the merge) leaves exactly one.
+ */
+const linkDecoration = (underline: boolean | undefined): CSSProperties =>
+  underline ? { textDecorationLine: 'underline' } : { textDecoration: 'none' };
 
 const allowedHeadings = ['h1', 'h2', 'h3'] as const;
 type AllowedHeadings = (typeof allowedHeadings)[number];
@@ -266,8 +285,12 @@ export class Deleditor {
   }
 
   setTheme(theme: Partial<ThemeOptions>) {
+    // Merges into a fresh object. `deepMerge` writes into its first argument,
+    // so passing DEFAULT_THEME directly edited the shared module-level default
+    // and every later render in the process inherited this theme.
     this.config.theme = deepMerge(
-      this.config.theme || DEFAULT_THEME,
+      {},
+      this.config.theme ?? DEFAULT_THEME,
       theme
     ) as ThemeOptions;
   }
@@ -671,6 +694,7 @@ export class Deleditor {
           ...antialiased,
           fontSize: this.config.theme?.fontSize?.paragraph?.size,
           lineHeight: this.config.theme?.fontSize?.paragraph?.lineHeight,
+          ...lineHeightStyle(attrs?.lineHeight),
           color: this.config.theme?.colors?.paragraph,
           margin: `0 0 ${marginBottom}px 0`,
         }}
@@ -727,17 +751,26 @@ export class Deleditor {
 
   private textStyle(mark: MarkType, text: JSX.Element): JSX.Element {
     const { attrs } = mark;
-    const { color = this.config.theme?.colors?.paragraph } = attrs || {};
+    const { color = this.config.theme?.colors?.paragraph, fontSize } =
+      attrs || {};
 
     return (
       <span
         style={{
           color,
+          ...(fontSize ? { fontSize } : {}),
         }}
       >
         {text}
       </span>
     );
+  }
+
+  /** Background-colour highlight. A highlight with no colour renders no background at all. */
+  private highlight(mark: MarkType, text: JSX.Element): JSX.Element {
+    const { color }: { color?: string } = mark.attrs || {};
+
+    return <span style={{ backgroundColor: color }}>{text}</span>;
   }
 
   private link(
@@ -767,7 +800,7 @@ export class Deleditor {
         rel={rel}
         style={{
           fontWeight: 500,
-          textDecoration: 'none',
+          ...linkDecoration(linkTheme?.underline),
           color: linkTheme?.color || DEFAULT_LINK_TEXT_COLOR,
         }}
         target={target}
@@ -831,6 +864,7 @@ export class Deleditor {
           fontSize,
           lineHeight,
           fontWeight,
+          ...lineHeightStyle(attrs?.lineHeight),
         }}
         mb={shouldRemoveBottomMargin ? 0 : 12}
         mt={0}
@@ -917,6 +951,7 @@ export class Deleditor {
         style={{
           marginTop: '0px',
           marginBottom: shouldRemoveBottomMargin ? '0' : '20px',
+          maxWidth: '100%',
         }}
       >
         <ol
@@ -1164,6 +1199,8 @@ export class Deleditor {
       options
     );
 
+    const gapBelow = resolveImageGap(attrs?.[IMAGE_GAP_ATTRIBUTE]);
+
     src = isSrcVariable ? this.variableUrlValue(src, options) : src;
     externalLink = isExternalLinkVariable
       ? this.variableUrlValue(externalLink, options)
@@ -1195,7 +1232,7 @@ export class Deleditor {
       <Row
         style={{
           marginTop: '0px',
-          marginBottom: shouldRemoveBottomMargin ? '0px' : '32px',
+          marginBottom: shouldRemoveBottomMargin ? '0px' : `${gapBelow ?? 32}px`,
         }}
       >
         <Column align={alignment}>
@@ -1707,6 +1744,29 @@ export class Deleditor {
     let { payloadValue } = options || {};
     payloadValue = typeof payloadValue === 'object' ? payloadValue : {};
     return !!(this.payloadValues.get(showIfKey) ?? payloadValue[showIfKey]);
+  }
+
+  private tableHost(): TableHost {
+    return {
+      shouldShow: (node, options) => this.shouldShow(node, options),
+      renderContent: (node, options) => this.getMappedContent(node, options),
+    };
+  }
+
+  private table(node: JSONContent, options?: NodeOptions): JSX.Element {
+    return renderTable(node, { ...options }, this.tableHost());
+  }
+
+  private tableRow(node: JSONContent, options?: NodeOptions): JSX.Element {
+    return renderTableRow(node, { ...options }, this.tableHost());
+  }
+
+  private tableHeader(node: JSONContent, options?: NodeOptions): JSX.Element {
+    return renderTableCell(node, { ...options }, this.tableHost(), true, undefined, undefined);
+  }
+
+  private tableCell(node: JSONContent, options?: NodeOptions): JSX.Element {
+    return renderTableCell(node, { ...options }, this.tableHost(), false, undefined, undefined);
   }
 
   htmlCodeBlock(node: JSONContent, options?: NodeOptions): JSX.Element {

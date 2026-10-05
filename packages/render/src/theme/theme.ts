@@ -82,7 +82,10 @@ export interface BaseThemeOptions {
       | 'color'
     >
   >;
-  link?: Partial<Pick<CSS.Properties, 'color'>>;
+  link?: Partial<Pick<CSS.Properties, 'color'>> & {
+    /** Underline links. Off by default, which matches the upstream renderer. */
+    underline?: boolean;
+  };
   font?: Pick<
     FontProps,
     'fontFamily' | 'fallbackFontFamily' | 'webFont'

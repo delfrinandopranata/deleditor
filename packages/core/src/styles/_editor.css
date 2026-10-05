@@ -443,3 +443,37 @@
     }
   }
 }
+
+/* Kept visible while a colour field has focus — see the RetainedSelection extension.
+   A literal, because no theme token is a selection blue. */
+.mly-retained-selection {
+  background-color: #b4d5ff;
+}
+
+/* Set per table by the TableBorder extension. A table the extension has not
+   touched falls back to these, which is what an untouched table renders as. */
+#mly-editor table td,
+#mly-editor table th {
+  border: var(--mly-table-border-width, 1px) solid
+    var(--mly-table-border-color, #e3e3e3);
+}
+
+/*
+ * prosemirror-tables' tableEditing plugin marks the editor
+ * `.ProseMirror-hideselection` while a CellSelection is active but ships no CSS
+ * of its own. Without this, an empty cell lets the browser's own
+ * selectionchange fire on a resting native caret; ProseMirror reads that back
+ * as a real edit and replaces the CellSelection with a plain TextSelection, so
+ * a drag across cells never survives long enough to enable Merge Cells.
+ *
+ * The selector is global because prosemirror-view puts the class on the
+ * contenteditable root itself.
+ */
+.ProseMirror-hideselection {
+  caret-color: transparent;
+}
+
+.ProseMirror-hideselection::selection,
+.ProseMirror-hideselection *::selection {
+  background: transparent;
+}
