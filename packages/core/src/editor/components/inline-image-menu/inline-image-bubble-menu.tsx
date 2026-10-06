@@ -11,6 +11,7 @@ import {
   DEFAULT_INLINE_IMAGE_HEIGHT,
   DEFAULT_INLINE_IMAGE_WIDTH,
 } from '@/editor/nodes/inline-image/inline-image';
+import { BUBBLE_MENU_UPDATE_DELAY } from '../bubble-menu-defaults';
 
 export function InlineImageBubbleMenu(props: EditorBubbleMenuProps) {
   const { editor, appendTo } = props;
@@ -22,6 +23,7 @@ export function InlineImageBubbleMenu(props: EditorBubbleMenuProps) {
 
   const bubbleMenuProps: EditorBubbleMenuProps = {
     ...props,
+    updateDelay: BUBBLE_MENU_UPDATE_DELAY,
     ...(appendTo ? { appendTo: appendTo.current } : {}),
     shouldShow: ({ editor }) => {
       if (!editor.isEditable) {

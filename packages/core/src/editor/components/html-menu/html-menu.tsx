@@ -14,6 +14,7 @@ import {
   TooltipTrigger,
 } from '../ui/tooltip';
 import { useHtmlState } from './use-html-state';
+import { BUBBLE_MENU_UPDATE_DELAY } from '../bubble-menu-defaults';
 
 export function HTMLBubbleMenu(props: EditorBubbleMenuProps) {
   const { appendTo, editor } = props;
@@ -34,6 +35,7 @@ export function HTMLBubbleMenu(props: EditorBubbleMenuProps) {
 
   const bubbleMenuProps: EditorBubbleMenuProps = {
     ...props,
+    updateDelay: BUBBLE_MENU_UPDATE_DELAY,
     ...(appendTo ? { appendTo: appendTo.current } : {}),
     shouldShow: ({ editor }) => {
       return editor.isActive('htmlCodeBlock');

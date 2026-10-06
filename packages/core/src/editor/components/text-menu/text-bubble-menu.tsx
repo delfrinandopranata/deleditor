@@ -12,6 +12,7 @@ import { TextBubbleContent } from './text-bubble-content';
 import { RepeatExtension } from '@/editor/nodes/repeat/repeat';
 import { TurnIntoBlock } from './turn-into-block';
 import { useTurnIntoBlockOptions } from './use-turn-into-block-options';
+import { BUBBLE_MENU_UPDATE_DELAY } from '../bubble-menu-defaults';
 
 export interface BubbleMenuItem {
   name?: string;
@@ -40,6 +41,7 @@ export function TextBubbleMenu(props: EditorBubbleMenuProps) {
 
   const bubbleMenuProps: EditorBubbleMenuProps = {
     ...props,
+    updateDelay: BUBBLE_MENU_UPDATE_DELAY,
     ...(appendTo ? { appendTo: appendTo.current } : {}),
     pluginKey: 'text-menu',
     shouldShow: ({ editor, from, view }) => {

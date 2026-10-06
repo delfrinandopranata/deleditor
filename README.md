@@ -66,9 +66,6 @@ Deliberately deferred, not oversights:
   changing it means rewriting inline snapshots.
 - **`noUncheckedIndexedAccess`** is off. Turning it on surfaces ~200 pre-existing
   unchecked array accesses in inherited code. Worth doing incrementally.
-- **Tiptap's `BubbleMenu` leaks its debounce timer** past `editor.destroy()`.
-  Upstream consumers patch `@tiptap/extension-bubble-menu` locally; this package
-  carries no patch, so the leak is still present. It needs a patch or a pin.
 - **The toolbar has no image-insert control.** Upload is reachable through the
   `/image` command, the drop zone, drag and paste, but not from the toolbar.
 - **The Button block's label field** uses `placeholderUrl` as its placeholder, so

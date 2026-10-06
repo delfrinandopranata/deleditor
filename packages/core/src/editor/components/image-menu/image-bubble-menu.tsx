@@ -13,6 +13,7 @@ import { TooltipProvider } from '../ui/tooltip';
 import { ImageSize } from './image-size';
 import { useImageState } from './use-image-state';
 import { IMAGE_MAX_WIDTH } from '@/editor/nodes/image/image-view';
+import { BUBBLE_MENU_UPDATE_DELAY } from '../bubble-menu-defaults';
 
 export function ImageBubbleMenu(props: EditorBubbleMenuProps) {
   const { editor, appendTo } = props;
@@ -24,6 +25,7 @@ export function ImageBubbleMenu(props: EditorBubbleMenuProps) {
 
   const bubbleMenuProps: EditorBubbleMenuProps = {
     ...props,
+    updateDelay: BUBBLE_MENU_UPDATE_DELAY,
     ...(appendTo ? { appendTo: appendTo.current } : {}),
     shouldShow: ({ editor }) => {
       if (!editor.isEditable) {

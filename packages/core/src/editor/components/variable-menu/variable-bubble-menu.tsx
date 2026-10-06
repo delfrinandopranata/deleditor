@@ -3,6 +3,7 @@ import { sticky } from 'tippy.js';
 import { TextBubbleContent } from '../text-menu/text-bubble-content';
 import { EditorBubbleMenuProps } from '../text-menu/text-bubble-menu';
 import { TooltipProvider } from '../ui/tooltip';
+import { BUBBLE_MENU_UPDATE_DELAY } from '../bubble-menu-defaults';
 
 export function VariableBubbleMenu(props: EditorBubbleMenuProps) {
   const { editor, appendTo } = props;
@@ -12,6 +13,7 @@ export function VariableBubbleMenu(props: EditorBubbleMenuProps) {
 
   const bubbleMenuProps: EditorBubbleMenuProps = {
     ...props,
+    updateDelay: BUBBLE_MENU_UPDATE_DELAY,
     pluginKey: 'variable-menu',
     shouldShow: ({ editor }) => {
       return editor.isActive('variable') && !editor.storage.variable?.popover;

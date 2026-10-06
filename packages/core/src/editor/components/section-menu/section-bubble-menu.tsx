@@ -22,6 +22,7 @@ import { TooltipProvider } from '../ui/tooltip';
 import { useSectionState } from './use-section-state';
 import { getClosestNodeByName } from '@/editor/utils/columns';
 import { spacing } from '@/editor/utils/spacing';
+import { BUBBLE_MENU_UPDATE_DELAY } from '../bubble-menu-defaults';
 
 export function SectionBubbleMenu(props: EditorBubbleMenuProps) {
   const { appendTo, editor } = props;
@@ -40,6 +41,7 @@ export function SectionBubbleMenu(props: EditorBubbleMenuProps) {
 
   const bubbleMenuProps: EditorBubbleMenuProps = {
     ...props,
+    updateDelay: BUBBLE_MENU_UPDATE_DELAY,
     ...(appendTo ? { appendTo: appendTo.current } : {}),
     shouldShow: ({ editor }) => {
       const activeSectionNode = getClosestNodeByName(editor, 'section');

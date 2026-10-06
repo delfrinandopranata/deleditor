@@ -11,6 +11,7 @@ import { ShowPopover } from '../show-popover';
 import { TooltipProvider } from '../ui/tooltip';
 import { spacing } from '@/editor/utils/spacing';
 import { useMemo } from 'react';
+import { BUBBLE_MENU_UPDATE_DELAY } from '../bubble-menu-defaults';
 
 export function SpacerBubbleMenu(props: EditorBubbleMenuProps) {
   const { editor, appendTo } = props;
@@ -35,6 +36,7 @@ export function SpacerBubbleMenu(props: EditorBubbleMenuProps) {
 
   const bubbleMenuProps: EditorBubbleMenuProps = {
     ...props,
+    updateDelay: BUBBLE_MENU_UPDATE_DELAY,
     ...(appendTo ? { appendTo: appendTo.current } : {}),
     shouldShow: ({ editor }) => {
       if (!editor.isEditable) {
