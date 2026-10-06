@@ -1,6 +1,6 @@
 {
   "name": "deleditor-render",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Renders deleditor documents to email-client-safe HTML. No editor and no Tiptap at runtime.",
   "license": "MIT",
   "author": "Delfrinando Pranata",
@@ -49,5 +49,26 @@
     "typescript": "^5.9.2",
     "vitest": "^3.2.7",
     "tsup": "^8.3.6"
+  },
+  "keywords": [
+    "email",
+    "editor",
+    "tiptap",
+    "prosemirror",
+    "email-template",
+    "rich-text",
+    "email-html",
+    "renderer",
+    "server"
+  ],
+  "homepage": "https://github.com/delfrinandopranata/deleditor/tree/main/packages/render#readme",
+  "bugs": {
+    "url": "https://github.com/delfrinandopranata/deleditor/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

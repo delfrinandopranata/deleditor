@@ -1,6 +1,6 @@
 {
   "name": "deleditor",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A headless rich-text editor for building emails, on Tiptap.",
   "license": "MIT",
   "author": "Delfrinando Pranata",
@@ -107,5 +107,25 @@
     "tw-animate-css": "^1.3.6",
     "typescript": "^5.8.2",
     "vitest": "^3.2.7"
+  },
+  "keywords": [
+    "email",
+    "editor",
+    "tiptap",
+    "prosemirror",
+    "email-template",
+    "rich-text",
+    "react",
+    "wysiwyg"
+  ],
+  "homepage": "https://github.com/delfrinandopranata/deleditor#readme",
+  "bugs": {
+    "url": "https://github.com/delfrinandopranata/deleditor/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

@@ -24,7 +24,7 @@ import 'deleditor/style.css';
 
 ## Status
 
-Pre-release. Nothing is published yet and the API is not stable.
+0.1.0, pre-release: the API is not stable and may change without a major bump.
 
 ## Origins
 
